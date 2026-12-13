@@ -22,7 +22,7 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 import yt_dlp
 from concurrent.futures import ThreadPoolExecutor
 
-# ShazamIO (audio aniqlash uchun)
+# ShazamIO
 try:
     from shazamio import Shazam
     SHAZAM_AVAILABLE = True
@@ -47,7 +47,6 @@ if not ENV_PATH.exists():
         "FFMPEG_PATH": os.getenv("FFMPEG_PATH", "ffmpeg"),
         "MAX_CACHE_SIZE": os.getenv("MAX_CACHE_SIZE", "100"),
     }
-
     try:
         with open(ENV_PATH, "w", encoding="utf-8") as f:
             for key, value in env_vars.items():
@@ -55,7 +54,6 @@ if not ENV_PATH.exists():
         print("📝 .env fayli avtomatik yaratildi!")
     except Exception as e:
         print(f"⚠️ .env faylini yaratishda xatolik: {e}")
-        print("   Muhit o'zgaruvchilari to'g'ridan-to'g'ri ishlatiladi.")
 
 # =================== KONFIGURATSIYA ===================
 load_dotenv()
@@ -69,14 +67,15 @@ class Config:
     FFMPEG_PATH = os.getenv("FFMPEG_PATH", "ffmpeg")
     MAX_CACHE_SIZE = int(os.getenv("MAX_CACHE_SIZE", 100))
 
-if not Config.BOT_TOKEN:
+if not Config.BOT_TOKEN or not Config.BOT_TOKEN.strip():
     raise ValueError(
-        "BOT_TOKEN topilmadi!\n"
-        "Render: Dashboard → Environment → Add Environment Variable → BOT_TOKEN\n"
-        "Lokal: .env fayliga BOT_TOKEN=... qo'shing"
+        "❌ BOT_TOKEN topilmadi!\n"
+        "Lokal: .env fayliga BOT_TOKEN=... qo'shing\n"
+        "Render: Dashboard → Environment → BOT_TOKEN ni kiriting"
     )
 
-# FFmpeg mavjudligini tekshirish
+Config.BOT_TOKEN = Config.BOT_TOKEN.strip()
+
 if not shutil.which(Config.FFMPEG_PATH):
     print("⚠️ FFmpeg topilmadi! MP3 va audio aniqlash ishlamaydi.")
     print("   Linux: sudo apt install ffmpeg")
@@ -105,17 +104,13 @@ bot = Bot(
 dp = Dispatcher()
 pool = ThreadPoolExecutor(max_workers=3)
 
-# Vaqtinchalik ma'lumotlar
 temp_data: Dict[str, SongData] = {}
 video_cache: Dict[str, dict] = {}
-
-# Shazam client
 shazam = Shazam() if SHAZAM_AVAILABLE else None
 
 
 # =================== YORDAMCHI FUNKSIYALAR ===================
 def cache_trim():
-    """Kesh hajmini cheklash (xotira oqishini oldini olish)"""
     if len(temp_data) > Config.MAX_CACHE_SIZE:
         keys = list(temp_data.keys())[:len(temp_data) - Config.MAX_CACHE_SIZE]
         for k in keys:
