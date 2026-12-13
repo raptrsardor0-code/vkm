@@ -1,13 +1,52 @@
+# Git
 .git
 .gitignore
+
+# Maxfiy ma'lumotlar — HECH QACHON image ichiga kirmasin
 .env
+ig_cookies.txt
+cookies.txt
+*.session
+*.session-journal
+
+# Virtual muhit
 venv/
+env/
+.venv/
+
+# Python kesh
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+
+# Yuklab olingan fayllar
 downloads/
 temp_audio/
 *.mp4
 *.mp3
 *.webm
+*.mkv
+*.m4a
+*.opus
+
+# Loglar
 *.log
+logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Hujjatlar (image hajmini kamaytirish)
 README.md
+LICENSE
+docs/
