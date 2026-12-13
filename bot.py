@@ -31,6 +31,32 @@ except ImportError:
     print("⚠️ ShazamIO o'rnatilmagan. Audio aniqlash ishlamaydi!")
     print("   O'rnatish: pip install shazamio")
 
+# =================== .ENV FAYLINI AVTOMATIK YARATISH ===================
+# Render kabi platformalarda .env fayli yo'q, lekin muhit o'zgaruvchilari mavjud.
+# Bot ishga tushganda .env faylini avtomatik yaratamiz (agar mavjud bo'lmasa).
+
+ENV_PATH = Path(".env")
+
+if not ENV_PATH.exists():
+    env_vars = {
+        "BOT_TOKEN": os.getenv("BOT_TOKEN", ""),
+        "DOWNLOADS_PATH": os.getenv("DOWNLOADS_PATH", "./downloads"),
+        "TEMP_PATH": os.getenv("TEMP_PATH", "./temp_audio"),
+        "MAX_FILE_SIZE": os.getenv("MAX_FILE_SIZE", "52428800"),
+        "AUDIO_SAMPLE_DURATION": os.getenv("AUDIO_SAMPLE_DURATION", "15"),
+        "FFMPEG_PATH": os.getenv("FFMPEG_PATH", "ffmpeg"),
+        "MAX_CACHE_SIZE": os.getenv("MAX_CACHE_SIZE", "100"),
+    }
+
+    try:
+        with open(ENV_PATH, "w", encoding="utf-8") as f:
+            for key, value in env_vars.items():
+                f.write(f"{key}={value}\n")
+        print("📝 .env fayli avtomatik yaratildi!")
+    except Exception as e:
+        print(f"⚠️ .env faylini yaratishda xatolik: {e}")
+        print("   Muhit o'zgaruvchilari to'g'ridan-to'g'ri ishlatiladi.")
+
 # =================== KONFIGURATSIYA ===================
 load_dotenv()
 
@@ -44,7 +70,11 @@ class Config:
     MAX_CACHE_SIZE = int(os.getenv("MAX_CACHE_SIZE", 100))
 
 if not Config.BOT_TOKEN:
-    raise ValueError("BOT_TOKEN topilmadi! .env faylini tekshiring")
+    raise ValueError(
+        "BOT_TOKEN topilmadi!\n"
+        "Render: Dashboard → Environment → Add Environment Variable → BOT_TOKEN\n"
+        "Lokal: .env fayliga BOT_TOKEN=... qo'shing"
+    )
 
 # FFmpeg mavjudligini tekshirish
 if not shutil.which(Config.FFMPEG_PATH):
@@ -642,6 +672,7 @@ async def main():
     print("🎵 MP3kuylabot ishga tushdi!")
     print(f"🤖 Bot: @{bot_info.username}")
     print(f"🎯 Audio aniqlash: {'✅ Mavjud' if SHAZAM_AVAILABLE else '❌ Yoq'}")
+    print(f"📁 Yuklash papkasi: {Config.DOWNLOADS_PATH.resolve()}")
     print("=" * 60)
     print("✅ Instagram/TikTok video audiosini aniqlaydi!")
     print("✅ Cover va remix versiyalarini topadi!")
