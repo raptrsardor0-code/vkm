@@ -1,0 +1,21 @@
+services:
+  - type: worker
+    name: mp3kuylabot
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter          # bepul uchun "free" qiling, lekin uxlab qoladi
+    envVars:
+      - key: BOT_TOKEN
+        sync: false        # Render panelidan qo'lda kiritiladi
+      - key: DOWNLOADS_PATH
+        value: ./downloads
+      - key: TEMP_PATH
+        value: ./temp_audio
+      - key: MAX_FILE_SIZE
+        value: "52428800"
+      - key: AUDIO_SAMPLE_DURATION
+        value: "15"
+      - key: FFMPEG_PATH
+        value: ffmpeg
+      - key: MAX_CACHE_SIZE
+        value: "100"
