@@ -1,0 +1,13 @@
+.git
+.gitignore
+.env
+venv/
+__pycache__/
+*.pyc
+downloads/
+temp_audio/
+*.mp4
+*.mp3
+*.webm
+*.log
+README.md
